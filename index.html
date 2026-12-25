@@ -16,6 +16,18 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #map{transform:scale(1.25);transform-origin:bottom right;margin-bottom:24px}
 #sub{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 44px);text-align:center;background:#000b;border-radius:8px;padding:10px}
 #st{font-size:17px;margin-bottom:8px;min-height:2.6em}#sk{font-size:13px;padding:6px 12px}
+@media (orientation:landscape){
+#bar button{padding:8px 0;font-size:14px}
+#map{transform:scale(.85);margin-bottom:0;bottom:calc(env(safe-area-inset-bottom,0px) + 54px)}
+#sub{left:8px;right:215px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 54px);display:flex;align-items:center;gap:8px;padding:5px 8px}
+#st{flex:1;font-size:13px;margin:0;min-height:0}#sk{font-size:11px;padding:4px 8px}
+}
+.ar{position:fixed;left:6px;top:28%;height:34%;width:48px;padding:0;font-size:24px;background:#0004;border:2px solid #fff6;color:#fffa}
+.ar.on{border-color:#f33;color:#f55}
+#tb{position:fixed;inset:5% 4%;overflow:auto;background:#010401;border:6px solid #1d2a2c;border-radius:10px;padding:14px;font:17px monospace;color:#bfffc4;text-shadow:0 0 6px #2f8}
+#tb button{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:8px 0;font:inherit;color:inherit;text-shadow:inherit}
+#tb button span::before{content:'\00a0\00a0\00a0\00a0'}#tb button:active span::before{content:'>>> '}
+#tb b{color:#f66;text-shadow:0 0 6px #f00}
 #menu{position:fixed;inset:0;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
 [hidden]{display:none!important}
 </style></head><body><div id="v"></div>
@@ -23,13 +35,17 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <div id="map" hidden></div>
 <div id="bar" hidden><button id="dl">왼쪽 문</button><button id="cb">CCTV</button><button id="dr">오른쪽 문</button></div>
 <div id="sub" hidden><div id="st"></div><button id="sk">전화 끊기</button></div>
+<button id="al" class="ar" hidden>▶</button>
+<div id="tb" hidden><div>system restart<br>menu&gt;&gt;&gt;</div><br>
+<button id="s0"><span>security door system</span><b></b></button><button id="s1"><span>camera system</span><b></b></button><br>
+<button id="ra"><span>reboot all</span></button><button id="ex"><span>exit</span></button><div id="bt"></div></div>
 <div id="menu"><h1 id="ti">늑대들의 레스토랑</h1><p id="msg">6시까지 버텨라. 화면을 밀면 고개를 돌림.</p><div id="ns"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),box=$('v');
 if(!window.THREE)$('msg').textContent='3D 도구를 못 불러옴. 새로고침 해줘.';else{
 const T=THREE,R=new T.WebGLRenderer({antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(R.domElement);
+R.setPixelRatio(Math.min(devicePixelRatio,1.25));box.appendChild(R.domElement);
 const S=new T.Scene();S.background=new T.Color('#171c22');
 const C=new T.PerspectiveCamera(40,1,.1,100);
 S.add(new T.HemisphereLight('#cfe4ff','#3a2c20',.9));
@@ -145,13 +161,21 @@ S.environment=new T.PMREMGenerator(R).fromScene(env,.05).texture;
 const halo=tex(64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 for(const b of bots)b.eyes.forEach((e,i)=>{if(!b.cat&&!b.px&&i)return;const s=new T.Sprite(new T.SpriteMaterial({map:halo,color:e.material.color,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.setScalar(.28);s.position.z=.03;e.add(s)});
 
+{const ck=tex(64,g=>{g.fillStyle='#d8d4c8';g.fillRect(0,0,64,64);g.fillStyle='#151515';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)});ck.wrapS=ck.wrapT=T.RepeatWrapping;ck.repeat.set(6,5);ck.magFilter=T.NearestFilter;ck.anisotropy=8;
+const f=M(S,new T.PlaneGeometry(6,5),new T.MeshStandardMaterial({map:ck,roughness:.6}),0,.01,0);f.rotation.x=-Math.PI/2;
+const wire=(c,pts)=>M(S,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),40,.025,6),new T.MeshStandardMaterial({color:c,roughness:.5}));
+wire('#050505',[[-2.85,3.6,-2.35],[-1.8,2.7,-2.35],[-.6,3.1,-2.35],[.7,2.4,-2.35],[2,3,-2.35],[2.85,3.5,-2.35]]);
+wire('#7a0c0c',[[-2.85,3.3,-2.36],[-1.2,2.2,-2.36],[-.4,1.9,-2.36],[-.2,1.25,-1.4]]);
+wire('#8a6a00',[[2.85,3.2,-2.36],[1.6,2.1,-2.36],[1.9,1,-2.36],[1.5,.05,-2.3]]);
+wire('#0b2a6b',[[-2.4,3.8,-2.34],[-2.2,2,-2.34],[-2.6,1,-2.34],[-2.3,.05,-2.2]]);
+for(const x of[-2.86,2.86]){wire('#050505',[[x,3.7,-2.3],[x,2.6,-1.8],[x,3,-1.15]]);wire('#7a0c0c',[[x,2.4,-2.35],[x,1.4,-1.7],[x,.05,-1.4]])}}
 S.background=new T.Color('#050507');S.environment&&0;
 // 캐릭터 상태
 const spot={wolf:-1.6,dusk:1.6,endo:0};
 for(const[b,n,start,hr,path]of[[wolf,'wolf','1C',1,['1C','2C','4B','2B','OF']],[dusk,'dusk','1C',1,['1C','2C','3B','1B','OF']],[endo,'endo','3C',3,['3C','2C']]]){
  Object.assign(b,{n,start,hr,route:path,root:b.hips.parent,walk:0,ph:0});b.root.scale.setScalar(.85);for(const k in b.sets)b.sets[k].forEach(q=>q.g.position.set(0,0,0))}
-const home=(b,k)=>{const[x,z]=P[k],w=k=='1C'||k=='2C'?spot[b.n]:k=='3C'?0:(b.n=='wolf'?-.5:b.n=='dusk'?.5:0);return new T.Vector3(x+w,0,z)};
-const VIA={'2C>4B':[[-5,-12]],'2C>3B':[[5,-12]],'4B>2C':[[-5,-12]],'3B>2C':[[5,-12]],'3C>2C':[[-7,-18]]};
+const home=(b,k)=>{const[x,z]=P[k],w=k=='1C'||k=='2C'?spot[b.n]:k=='3C'?0:0;return new T.Vector3(x+w,0,z)};
+const VIA={'1C>2C':[[0,-25],[0,-20.5]],'2C>1C':[[0,-20.5],[0,-25]],'2C>4B':[[-1.6,-12],[-5,-12]],'2C>3B':[[1.6,-12],[5,-12]],'4B>2C':[[-5,-12],[-1.6,-12]],'3B>2C':[[5,-12],[1.6,-12]],'3C>2C':[[-7,-18]],'2C>3C':[[-7,-18]]};
 function reset(b){b.path=[...b.route];b.i=0;b.way=[];b.wait=6+Math.random()*10;b.walk=0;b.go=b.back=false;b.linger=0;b.root.position.copy(home(b,b.start));b.root.rotation.y=0;b.root.visible=true}
 function go(b,k){const a=b.path[b.i];b.way=[...(VIA[a+'>'+k]||[]).map(([x,z])=>new T.Vector3(x,0,z)),home(b,k)]}
 let turnN=0,rest=0;
@@ -183,16 +207,22 @@ const me=document.createElement('span');me.textContent='경비실';me.style.cssT
 let last='1C';
 function setCam(k){cam=k;if(k)last=k;noise(.15,.15);$('map').hidden=!k;$('cn').textContent=k?'● CAM '+k:'';$('cb').textContent=k?'CCTV 닫기':'CCTV';for(const n in mp)$('c'+n).className=n==k?'on':''}
 function setDoor(i,v){doors[i].shut=v;$(i?'dr':'dl').className=v?'on':''}
-$('cb').onpointerdown=()=>{if(battery>0)setCam(cam?null:last)};
-['dl','dr'].forEach((id,i)=>$(id).onpointerdown=()=>{if(battery>0){setDoor(i,!doors[i].shut);noise(.3,.4)}});
-function menu(t,m){state='menu';setCam(null);$('menu').hidden=false;$('hud').hidden=$('bar').hidden=true;$('ti').textContent=t;$('msg').textContent=m;$('ns').innerHTML='';
+$('cb').onpointerdown=()=>{if(battery>0&&!err[1])setCam(cam?null:last)};
+['dl','dr'].forEach((id,i)=>$(id).onpointerdown=()=>{if(battery>0&&!err[0]){setDoor(i,!doors[i].shut);noise(.3,.4)}});
+function menu(t,m){state='menu';tab(false);setCam(null);$('menu').hidden=false;$('hud').hidden=$('bar').hidden=true;$('ti').textContent=t;$('msg').textContent=m;$('ns').innerHTML='';
  for(let n=1;n<=6;n++){const b=document.createElement('button');b.textContent=n+'일';b.disabled=n>unlocked;b.style.opacity=n>unlocked?.3:1;b.onclick=()=>start(n);$('ns').appendChild(b)}}
 const LINES=['어.. 이거.. 들려? 들리니..?','아. 들리는 구나','반가워, 난 네 선배 베스터 레아드 야.','음.. 처음일텐데.. 좀.. 알려줄게','이번 달에 저 애니매트로닉스를 본사 명령에 따라서','가지고 왔어.. 애니매트로닉스는 딴 가게에서도','중요한거 잖아? 저걸 도입하고나서 부터','사람들이 많이 왔어.','근데 밤에 애니매트로닉스들이 돌아다니더라고','수리기사를 불러도 칩은 이상이 없다고 하네..','그래서 경비원을 뽑은거야.','아. 그리고 다른이유도 있는데','저걸 끄면 애니매트로닉스가 녹슨다나..','뭐라나.. 어쨋든. 잘 부탁해','새로운 경비원.'];
+let err=[false,false],boot=0,fix=[],nextRoll=120;
+function draw(){for(const i of[0,1])$('s'+i).lastChild.textContent=err[i]?'error':'';$('al').className=err[0]||err[1]?'ar on':'ar';$('bt').textContent=boot>0?'rebooting... '+Math.ceil(boot):''}
+function tab(v){$('tb').hidden=!v;draw()}
+function reboot(list,sec){if(boot>0)return;fix=list;boot=sec;noise(.2,.2);draw()}
+function breakdown(){const r=Math.random();if(r>=.8)return;const one=Math.random()<.5?0:1;for(const i of r<.42?[0,1]:[one]){if(!i&&bots.some(b=>/^[12]B$/.test(b.path[b.i])))continue;err[i]=true;if(i){setCam(null)}else{setDoor(0,false);setDoor(1,false)}}noise(.8,.5);draw()}
+$('al').onpointerdown=()=>tab(true);$('ex').onpointerdown=()=>tab(false);$('s0').onpointerdown=()=>reboot([0],4);$('s1').onpointerdown=()=>reboot([1],4);$('ra').onpointerdown=()=>reboot([0,1],7);
 let skip=false;$('sk').onpointerdown=()=>skip=true;
 function ring(){for(const s of[0,.5,1.5,2]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+.35)}}
-function start(n){ac=ac||new(window.AudioContext||window.webkitAudioContext)();night=n;time=0;battery=100;yaw=0;side=0;off=0;state='play';skip=false;bots.forEach(reset);turnN=Math.random()<.5?0:1;rest=4+Math.random()*10;if(n==1)ring();setDoor(0,false);setDoor(1,false);$('menu').hidden=true;$('hud').hidden=$('bar').hidden=false;setCam(null)}
-function die(b){state='dead';dead=0;killer=b;setCam(null);$('bar').hidden=true;noise(1.6,.8);b.root.position.set(0,-.55,-.5);b.root.rotation.y=0;yaw=0;side=0}
-let px0=null;let side=0;const turn=d=>{if(!cam&&state=='play')side=Math.max(-1,Math.min(1,side+d))};
+function start(n){ac=ac||new(window.AudioContext||window.webkitAudioContext)();night=n;time=0;battery=100;yaw=0;side=0;off=0;state='play';skip=false;err=[false,false];boot=0;nextRoll=120;tab(false);bots.forEach(reset);turnN=Math.random()<.5?0:1;rest=4+Math.random()*10;if(n==1)ring();setDoor(0,false);setDoor(1,false);$('menu').hidden=true;$('hud').hidden=$('bar').hidden=false;setCam(null)}
+function die(b){state='dead';dead=0;killer=b;tab(false);setCam(null);$('bar').hidden=true;noise(1.6,.8);b.root.position.set(0,-.55,-.5);b.root.rotation.y=0;yaw=0;side=0}
+let px0=null;let side=0,yv=0;const turn=d=>{if(!cam&&state=='play')side=Math.max(-1,Math.min(1,side+d))};
 box.onpointerdown=e=>px0=e.clientX;box.onpointercancel=()=>px0=null;
 box.onpointerup=e=>{if(px0===null)return;const d=e.clientX-px0;px0=null;turn(Math.abs(d)>30?Math.sign(d):e.clientX<innerWidth/3?-1:e.clientX>innerWidth*2/3?1:0)};
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<1?75:55;C.updateProjectionMatrix()}addEventListener('resize',size);size();
@@ -214,7 +244,8 @@ R.setAnimationLoop(()=>{
   time+=dt;
   const n=doors.filter(d=>d.shut).length;
   battery=Math.max(0,battery-dt*(n||cam?n*2/20+(cam?1/20:0):1/30));
-  if(!battery){if(!off){setCam(null);setDoor(0,false);setDoor(1,false);$('bar').hidden=true;off=8+Math.random()*10}else if((off-=dt)<0)die(wolf)}
+  if(!battery){if(!off){tab(false);setCam(null);setDoor(0,false);setDoor(1,false);$('bar').hidden=true;off=8+Math.random()*10}else if((off-=dt)<0)die(wolf)}
+  if(state=='play'&&battery>0){if(time>=nextRoll&&nextRoll<360){nextRoll+=120;breakdown()}if(boot>0){boot-=dt;if(boot<=0){for(const i of fix)err[i]=false;noise(.15,.2)}draw()}}
   if(state=='play'){dispatch(dt);bots.forEach(b=>think(b,dt))}
   if(time>=360&&state=='play'){unlocked=Math.max(unlocked,Math.min(6,night+1));try{localStorage.wolfNight=unlocked}catch(e){}menu('6 AM',night<6?night+'일밤 생존!':'6일밤 전부 클리어!')}
   $('bat').textContent='🔋 '+Math.ceil(battery)+'%';$('clk').textContent=night+'일밤 '+(hour()||12)+' AM';
@@ -252,12 +283,14 @@ R.setAnimationLoop(()=>{
   if(dead>1.8){killer.root.position.y=0;menu('GAME OVER',{wolf:'레프트 울프',dusk:'더스크',endo:'스크랩 엔도'}[killer.n]+'에게 잡힘')}}
  const k=Math.floor((time-3)/3),call=state=='play'&&night==1&&!skip&&k<LINES.length;
  $('sub').hidden=!call;if(call){const s=k<0?'📞 따르릉..':LINES[k];if($('st').textContent!==s)$('st').textContent=s}
- yaw+=(-side-yaw)*Math.min(1,dt*12);
+ for(let r=Math.min(dt,.05);r>0;r-=.01){const h=Math.min(r,.01);yv+=((-side-yaw)*70-yv*16.7)*h;yaw+=yv*h}
+ $('al').hidden=!(state=='play'&&!cam&&battery>0&&$('tb').hidden);
  const v=cam&&views[cam];
  if(v){C.position.set(v[0],v[1],v[2]);C.lookAt(v[3]+Math.sin(t*.4)*.4,v[4],v[5]);R.toneMappingExposure=1.1}
  else{const dk=state=='dead';C.position.set(0,2.2,1.9);C.lookAt(-Math.sin(yaw)*5,dk?2.3:1.8,1.9-Math.cos(yaw)*5);R.toneMappingExposure=off&&!dk?.25:1}
  R.render(S,C);
 });
+R.compile(S,C);
 let walk=0,ph=0;
 menu('늑대들의 레스토랑','6시까지 버텨라. 화면 왼쪽·오른쪽을 탭하면 고개를 돌림.');
 }
